@@ -1,0 +1,14 @@
+// Firebase Security Rules for SkyLink Application - TESTING VERSION
+// Add these rules in your Firebase Console > Firestore Database > Rules
+// WARNING: This is for testing only - not for production!
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Allow all authenticated users to read/write all collections
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+} 

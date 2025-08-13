@@ -1,0 +1,67 @@
+// Firebase Security Rules for SkyLink Application
+// Add these rules in your Firebase Console > Firestore Database > Rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Users collection - users can read/write their own data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // Allow users to manage their own bookings subcollection
+      match /bookings/{bookingId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+    
+    // Bookings collection - users can create and manage their own bookings
+    match /bookings/{bookingId} {
+      allow create: if request.auth != null && 
+                   request.auth.uid == resource.data.userId &&
+                   validateBookingData(resource.data);
+      
+      allow read, update, delete: if request.auth != null && 
+                                 request.auth.uid == resource.data.userId;
+    }
+    
+    // Flights collection - read-only for authenticated users
+    match /flights/{flightId} {
+      allow read: if request.auth != null;
+      allow write: if false; // Only admin can modify flights
+    }
+    
+    // Sample flights collection - read-only for authenticated users
+    match /sampleFlights/{flightId} {
+      allow read: if request.auth != null;
+      allow write: if false; // Only admin can modify sample flights
+    }
+    
+    // Helper function to validate booking data
+    function validateBookingData(booking) {
+      return booking.origin is string &&
+             booking.origin.size() > 0 &&
+             booking.destination is string &&
+             booking.destination.size() > 0 &&
+             booking.flightNumber is string &&
+             booking.flightNumber.size() > 0 &&
+             booking.departureDate is string &&
+             booking.departureDate.size() > 0 &&
+             booking.passengers is number &&
+             booking.passengers >= 1 &&
+             booking.passengers <= 10 &&
+             booking.totalAmount is number &&
+             booking.totalAmount > 0 &&
+             booking.cabinClass is string &&
+             booking.cabinClass in ['Economy', 'Premium Economy', 'Business', 'First Class'] &&
+             booking.status is string &&
+             booking.status in ['Confirmed', 'Pending', 'Cancelled'];
+    }
+    
+    // Admin rules (optional - for future admin functionality)
+    match /admin/{document=**} {
+      allow read, write: if request.auth != null && 
+                         request.auth.token.admin == true;
+    }
+  }
+} 

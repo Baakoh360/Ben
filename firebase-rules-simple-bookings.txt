@@ -1,0 +1,31 @@
+// Simplified Firebase Rules for Testing Bookings
+// Use this version to test if the issue is with Firebase rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Allow all authenticated users to read and write bookings
+    // WARNING: This is for testing only - not secure for production
+    match /bookings/{bookingId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Allow all authenticated users to read and write users
+    match /users/{userId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Allow all authenticated users to read flights
+    match /flights/{flightId} {
+      allow read: if request.auth != null;
+      allow write: if false; // Only admin can modify flights
+    }
+    
+    // Allow all authenticated users to read sample flights
+    match /sampleFlights/{flightId} {
+      allow read: if request.auth != null;
+      allow write: if false; // Only admin can modify sample flights
+    }
+  }
+} 
